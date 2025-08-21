@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>For My Love</title>
+  <meta name="description" content="An interactive love letter website with a photo grid, animations, music, and a heartfelt message." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Playfair+Display:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --bg-soft: #111733;
+      --text: #e9ecf8;
+      --muted: #b9c0e0;
+      --primary: #ff6b81; /* rose */
+      --primary-2: #ffd1dc;
+      --accent: #8ab4ff; /* soft blue */
+      --card: rgba(255, 255, 255, 0.06);
+      --glass: rgba(255, 255, 255, 0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 22px;
+    }
+    .light {
+      --bg: #fff7fb;
+      --bg-soft: #ffeefe;
+      --text: #1b1b1f;
+      --muted: #5b5b66;
+      --primary: #e11d48;
+      --primary-2: #fecdd3;
+      --accent: #2563eb;
+      --card: rgba(255, 255, 255, 0.75);
+      --glass: rgba(255, 255, 255, 0.6);
+      --shadow: 0 10px 30px rgba(31,41,55,.15);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; background: radial-gradient(1200px 800px at 10% 0%, #1b2247 0%, var(--bg) 40%), radial-gradient(1200px 800px at 100% 100%, #1d1736 0%, var(--bg) 40%);
+      color: var(--text); font-family: Poppins, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.6; overflow-x: hidden;
+    }
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 18px 80px; }
+
+    header.hero {
+      position: relative; margin: 28px 0 18px; padding: 28px; border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--glass), transparent);
+      backdrop-filter: blur(6px); box-shadow: var(--shadow); overflow: hidden;
+    }
+    .hero h1 {
+      font-family: "Playfair Display", serif; font-size: clamp(32px, 4vw, 56px); margin: 0 0 8px; letter-spacing: 0.5px;
+    }
+    .hero p { margin: 0; color: var(--muted); }
+
+    /* Floating hearts */
+    .hearts { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    .heart { position: absolute; width: 14px; height: 14px; transform: rotate(45deg); opacity: .55; animation: floatUp linear forwards; }
+    .heart::before, .heart::after { content: ""; position: absolute; width: 100%; height: 100%; background: inherit; border-radius: 50%; }
+    .heart::before { top: -50%; left: 0; }
+    .heart::after { left: -50%; top: 0; }
+    @keyframes floatUp { to { transform: translateY(-120vh) rotate(45deg); opacity: 0; } }
+
+    /* Controls */
+    .controls { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .btn { border: 0; padding: 12px 16px; border-radius: 999px; cursor: pointer; background: var(--primary); color: white; font-weight: 600; letter-spacing: .3px; box-shadow: var(--shadow); transition: transform .12s ease, filter .12s ease, background .2s ease; }
+    .btn:active { transform: translateY(1px) scale(.99); }
+    .btn.secondary { background: var(--accent); }
+    .btn.ghost { background: var(--glass); color: var(--text); border: 1px solid rgba(255,255,255,.15); }
+
+    /* Photo grid */
+    .grid-wrap { margin: 26px 0 36px; }
+    .grid-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--muted); font-weight: 600; letter-spacing: .4px; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+    figure.card { margin: 0; background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); position: relative; isolation: isolate; }
+    figure.card img { width: 100%; height: 220px; object-fit: cover; display: block; filter: saturate(1.1) contrast(1.02); transition: transform .35s ease, filter .35s ease; }
+    figure.card:hover img { transform: scale(1.05); filter: saturate(1.25) contrast(1.05); }
+    figure.card figcaption { position: absolute; inset: auto 0 0 0; padding: 10px 12px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.45)); color: #fff; font-size: 13px; }
+    .card .badge { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,.35); color: #fff; font-size: 12px; padding: 6px 10px; border-radius: 999px; backdrop-filter: blur(6px); }
+    .card button.expand { all: unset; position: absolute; top: 10px; right: 10px; background: rgba(255,255,255,.75); color: #111; padding: 6px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; cursor: pointer; }
+
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; place-items: center; z-index: 60; }
+    .lightbox.open { display: grid; }
+    .lightbox .frame { width: min(92vw, 980px); height: min(86vh, 720px); background: #0a0a0a; border-radius: 18px; overflow: hidden; position: relative; box-shadow: 0 20px 70px rgba(0,0,0,.6); }
+    .lightbox img { width: 100%; height: 100%; object-fit: cover; }
+    .lightbox .nav { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; }
+    .lightbox .nav button { border: 0; background: rgba(255,255,255,.18); color: white; font-size: 22px; width: 48px; height: 48px; border-radius: 999px; margin: 0 12px; cursor: pointer; backdrop-filter: blur(4px); }
+    .lightbox .close { position: absolute; top: 12px; right: 12px; border: 0; background: rgba(255,255,255,.9); color: #111; font-weight: 800; width: 40px; height: 40px; border-radius: 999px; cursor: pointer; }
+
+    /* Letter */
+    section.letter { background: linear-gradient(180deg, var(--glass), transparent); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+    .letter h2 { font-family: "Playfair Display", serif; font-size: clamp(26px, 3.2vw, 42px); margin: 0 0 6px; }
+    .divider { width: 80px; height: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 999px; margin: 10px 0 18px; }
+    .type { font-size: 17px; color: var(--text); white-space: pre-wrap; min-height: 90px; }
+    details.reveal { margin-top: 8px; background: rgba(0,0,0,.12); border-radius: 14px; padding: 12px 14px; }
+    details.reveal[open] { background: rgba(0,0,0,.18); }
+    details.reveal summary { cursor: pointer; font-weight: 700; }
+
+    .signature { margin-top: 18px; color: var(--muted); font-style: italic; }
+
+    footer { text-align: center; color: var(--muted); margin: 26px 0 0; font-size: 13px; }
+
+    /* Responsive */
+    @media (max-width: 860px) { figure.card img { height: 200px; } }
+    @media (max-width: 680px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      figure.card img { height: 180px; }
+    }
+    @media (max-width: 420px) {
+      .grid { grid-template-columns: 1fr; }
+      figure.card img { height: 220px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero" id="top">
+      <h1>For My Greatest Love - Gilrine </h1>
+      <p>I made a letter for you, my last message and I hope you read it, and also you can play a music just click the button below:>✨</p>
+      <div class="controls">
+        <button class="btn" id="playPause">Play Music ♪</button>
+        <button class="btn secondary" id="confettiBtn">Confetti</button>
+        <button class="btn ghost" id="themeBtn">Toggle Theme</button>
+      </div>
+      <div class="hearts" id="hearts"></div>
+    </header>
+
+    <section class="grid-wrap" aria-label="Photo memories">
+      <div class="grid" id="gallery">
+        <!-- TIP: Replace src values with your own photo URLs or local files (img1.jpg ... img6.jpg) -->
+        
+        <figure class="card" data-index="0">
+          <span class="badge">#1</span>
+          <img loading="lazy" src="1.jpg" alt="Us smiling together" />
+          <figcaption>That first laugh</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+        <figure class="card" data-index="1">
+          <span class="badge">#2</span>
+          <img loading="lazy" src="2.jpg" alt="Holding hands" />
+          <figcaption>Holding hands</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+        <figure class="card" data-index="2">
+          <span class="badge">#3</span>
+          <img loading="lazy" src="3.jpg" alt="Coffee date" />
+          <figcaption>Coffee date</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+        <figure class="card" data-index="3">
+          <span class="badge">#4</span>
+          <img loading="lazy" src="4.jpg" alt="Sunset walk" />
+          <figcaption>Sunset walk</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+        <figure class="card" data-index="4">
+          <span class="badge">#5</span>
+          <img loading="lazy" src="5.jpg" alt="Goofy selfies" />
+          <figcaption>Goofy selfies</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+        <figure class="card" data-index="5">
+          <span class="badge">#6</span>
+          <img loading="lazy" src="6.jpg" alt="Our adventure" />
+          <figcaption>Our adventure</figcaption>
+          <button class="expand" title="View">View</button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="letter" aria-label="Love letter">
+      <h2>Hi Love,</h2>
+      <div class="divider"></div>
+      <p class="type" id="typedText"></p>
+
+      <details class="reveal">
+        <summary>Tap to reveal more</summary>
+        <p>
+            Hello Jil, yes, it’s me again. I made this website just for you to see, and I hope you’ll have the time to read it. I really prepared this website so that if the time comes when you already have a new man to take care of you, this is where I’ll leave my last message for you.
+
+        </p>
+        <p>
+            First of all, I’m sorry for everything. I’ve been crying for four days straight, losing myself again and again, because I found out that there’s already someone new making you happy. And honestly, I’m so happy for you, Jil. I’m truly happy for you.
+I can’t help but feel jealous, because he now has the best version of you the version I’ve been wishing for all along. Sometimes I wonder if I was ever worth it, or if I was really that hard to love. Maybe I was right, my plan worked. You grew without me. You became better when I was gone, and most of all, you found someone better, someone who can take care of you. I saw all your reposts on TikTok, and I can tell he’s treating you better.
+I’ll admit, I hacked one of your followers just to see your reposts. Don’t worry, I only used an inactive account. I only did that because I wanted to know how you were doing, and I guess now you’re happy. I’m still stalking your Threads, I don’t even know, maybe these are tears of both joy and sadness.
+I have no regrets, because at least you ended up with the right person. I’m proud of you, Jil. I cry every day whenever I see how he treats you right. Nagkukulong ako sa bahay palagi, skipping meals, because I keep remembering that it used to be me by your side but now everything has changed. I miss you so much. I miss the times when it was still us. But I don’t want to go back, because I intentionally let go, so you wouldn’t have to suffer with me anymore bebi. I did it for you. Even if it hurts me deeply, I know you’d improve without me. I knew someone else would come along to take care of you and treat you right.
+I want you to know I don’t have anyone else right now. No mu, no talking stage, nothing like that. I only have my friends, and I can’t help but talk to them, because I know the time would come when you’d find someone new, and I’d be left suffering. They’re the ones who hear me cry. They know how broken I am. And even though this was my plan from the start to let go so you can move forward.
+Every day I tell myself I can’t do this without you, without your love and support. And yet, seeing you happy with someone else feels like the best thing I could ever have. Because I still love you. I’m sorry if I hurt you, if I couldn’t give you the peace of mind you needed. But in exchange, you now have someone who understands you fully, someone who saved you from all the pain you used to feel. And for that, I’m thankful to him.
+I’m not in love with anyone else. It’s still into you, but I don’t want to create connection between us. I miss you, but I don’t know how to say it. Thank you for all the memories, the support, the sacrifices, and the love you gave me. I appreciate all of it so much. And Jil, I’m sorry I couldn’t save us. I tried every single day to find a way for us to grow together. But this was the only way, and I guess it worked. I spent every day searching for ways to save our relationship, but I got drained. I grew tired, babi. I wasn’t enough. I wasn’t the best for you. You deserve the world.
+That guy is so lucky to have you this best version of you. I hope you understand why I did all of this. I’ll admit, I still wish I could go back to how things used to be, but I love this version of you more, the version that’s happy with someone else. You were my first at my everything, my first effort for a girl, my first time giving flowers and chocolates, my first kiss, my first everything. And all of it was with you. Thank you for making me a better person too.
+This will also be my last message. After I send this to you, I’ll stop stalking you, I’ll stop interfering with you two. I know it hurts, and I cry about it every night. I’m not fully healed, that’s why it hurts so much, but I’m forcing myself to reach acceptance, so this suffering can finally end.
+I’m truly sorry for everything, for the way I was, for being me, for the pain I caused you. I really am sorry. I won’t disturb you anymore, so you and the man you’re with can have peace of mind. Please take care of yourself always. I’ll always be proud of you.
+Thank you, my greatest love. You deserve to be loved and treated right. You deserve peace.
+I love youuuu.
+
+        </p>
+      </details>
+
+      <p class="signature">— Your waki♡</p>
+    </section>
+
+    <footer>
+      waks· <a href="#top" style="color:var(--primary); text-decoration: none; font-weight:700">back to top</a>
+    </footer>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer">
+    <div class="frame">
+      <img id="lightImg" alt="Selected memory" />
+      <button class="close" id="closeLb" title="Close">✕</button>
+      <div class="nav">
+        <button id="prev" title="Previous" aria-label="Previous">‹</button>
+        <button id="next" title="Next" aria-label="Next">›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio (replace src with any mp3 you like) -->
+  <audio id="bgm" preload="auto">
+    <!-- TIP: Replace with your local file, e.g. ./song.mp3 -->
+    <source src="star.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // ===== THEME TOGGLE =====
+    const themeBtn = document.getElementById('themeBtn');
+    const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+    if (prefersLight) document.body.classList.add('light');
+    themeBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+    });
+
+    // ===== FLOATING HEARTS =====
+    const heartsWrap = document.getElementById('hearts');
+    function spawnHeart() {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      const size = 10 + Math.random() * 16; // 10-26
+      const left = Math.random() * 100; // vw
+      const dur = 6 + Math.random() * 6; // 6-12s
+      h.style.left = left + 'vw';
+      h.style.bottom = '-20px';
+      h.style.width = size + 'px';
+      h.style.height = size + 'px';
+      h.style.background = `linear-gradient(135deg, var(--primary), var(--primary-2))`;
+      h.style.animationDuration = dur + 's';
+      heartsWrap.appendChild(h);
+      setTimeout(() => h.remove(), dur * 1000);
+    }
+    const heartsInterval = setInterval(spawnHeart, 900);
+
+    // ===== TYPEWRITER EFFECT =====
+    const typed = document.getElementById('typedText');
+    const message = `I made this little page to keep a few of our favorite memories in one place.\n\nEvery time I look at these moments, I’m reminded how lucky I am to have you. Thank you for choosing me, for your kindness, and for being you.\n\nI love you more than words on a screen so I tried to make the screen say it anyway.`;
+    let i = 0;
+    function typeNext() {
+      if (i <= message.length) {
+        typed.textContent = message.slice(0, i++);
+        setTimeout(typeNext, 22 + Math.random() * 22);
+      }
+    }
+    // start after a tiny delay
+    setTimeout(typeNext, 600);
+
+    // ===== GALLERY + LIGHTBOX =====
+    const figures = Array.from(document.querySelectorAll('figure.card'));
+    const lightbox = document.getElementById('lightbox');
+    const lightImg = document.getElementById('lightImg');
+    const closeLb = document.getElementById('closeLb');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    let current = 0;
+
+    function openLb(idx) {
+      current = idx;
+      const img = figures[current].querySelector('img');
+      lightImg.src = img.src;
+      lightbox.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    function nav(delta) {
+      current = (current + delta + figures.length) % figures.length;
+      const img = figures[current].querySelector('img');
+      lightImg.src = img.src;
+    }
+
+    figures.forEach((f, idx) => {
+      f.addEventListener('click', (e) => {
+        if (e.target.matches('button.expand, img, figcaption, .badge')) openLb(idx);
+      });
+    });
+    prev.addEventListener('click', () => nav(-1));
+    next.addEventListener('click', () => nav(1));
+    closeLb.addEventListener('click', closeLightbox);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft') nav(-1);
+      if (e.key === 'ArrowRight') nav(1);
+    });
+
+    // ===== MUSIC TOGGLE =====
+    const playBtn = document.getElementById('playPause');
+    const bgm = document.getElementById('bgm');
+    let playing = false;
+    playBtn.addEventListener('click', async () => {
+      try {
+        if (!playing) {
+          await bgm.play();
+          playing = true; playBtn.textContent = 'Pause Music ❚❚';
+        } else {
+          bgm.pause(); playing = false; playBtn.textContent = 'Play Music ♪';
+        }
+      } catch(err) {
+        alert('Could not start audio. Try clicking again or replace the audio source.');
+      }
+    });
+
+    // ===== CONFETTI (tiny lightweight) =====
+    const confettiBtn = document.getElementById('confettiBtn');
+    function confettiBurst() {
+      const count = 100; const defaults = { spread: 68, ticks: 220, gravity: 0.7 };
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.style.position = 'fixed';
+        span.style.left = (Math.random() * 100) + 'vw';
+        span.style.top = '-10px';
+        span.style.width = span.style.height = (6 + Math.random() * 6) + 'px';
+        span.style.background = i % 2 ? 'var(--primary)' : 'var(--accent)';
+        span.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+        span.style.transform = `rotate(${Math.random()*360}deg)`;
+        span.style.zIndex = 9999;
+        document.body.appendChild(span);
+        const fall = () => {
+          const x = parseFloat(span.style.left);
+          const y = parseFloat(span.style.top);
+          span.style.top = (y + 2 + Math.random() * 4) + 'px';
+          span.style.left = (x + (Math.random() - .5) * 1.6) + 'vw';
+          if (y < window.innerHeight + 10) requestAnimationFrame(fall); else span.remove();
+        };
+        requestAnimationFrame(fall);
+      }
+    }
+    confettiBtn.addEventListener('click', confettiBurst);
+
+    // Optional: start with a small confetti hello
+    setTimeout(confettiBurst, 800);
+  </script>
+</body>
+</html>
